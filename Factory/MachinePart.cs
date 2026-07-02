@@ -26,7 +26,7 @@ namespace Factory
         public void RepairOrReplace()
         {
             WearLevel = 0;
-            Console.WriteLine($"[The piece {Id}] has been replaced. The wear level is now 0%");
+            Logger.Info($"[The piece {Id}] has been replaced. The wear level is now 0%");
         }
     }
     public class Motor : MachinePart 
@@ -40,12 +40,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Motor inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {MotorType}, Speed: {MotorSpeed} RPM, Wear Level: {WearLevel}%");
+            Logger.Info("Motor inspection: ");
+            Logger.Info($"Tehnical details: Type: {MotorType}, Speed: {MotorSpeed} RPM, Wear Level: {WearLevel}%");
 
             if(WearLevel > 80)
             {
-                Console.WriteLine("WARNING: Motor wear level is above 80%. Consider replacing or repairing the motor.");
+                Logger.Warning("WARNING: Motor wear level is above 80%. Consider replacing or repairing the motor.");
             }
         }
     }
@@ -60,12 +60,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Blade inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {BladeType}, Speed: {BladeSpeed} RPM, Wear Level: {WearLevel}%");
+            Logger.Info("Blade inspection: ");
+            Logger.Info($"Tehnical details: Type: {BladeType}, Speed: {BladeSpeed} RPM, Wear Level: {WearLevel}%");
 
             if (WearLevel > 70)
             {
-                Console.WriteLine("WARNING: Blade wear level is above 70%. Consider replacing the blade.");
+                Logger.Warning("WARNING: Blade wear level is above 70%. Consider replacing the blade.");
             }
         }
     }
@@ -80,12 +80,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Needle inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {NeedleType}, Speed: {NeedleSpeed} RPM, Wear Level: {WearLevel}%");
+            Logger.Info("Needle inspection: ");
+            Logger.Info($"Tehnical details: Type: {NeedleType}, Speed: {NeedleSpeed} RPM, Wear Level: {WearLevel}%");
 
             if (WearLevel > 50)
             {
-                Console.WriteLine("WARNING: Needle wear level is above 50% and the blade broke. Consider replacing the needle.");
+                Logger.Warning("WARNING: Needle wear level is above 50% and the blade broke. Consider replacing the needle.");
             }
 
         }
@@ -106,12 +106,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Thread inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {ThreadType}, Size: {ThreadSize} m, Wear Level: {WearLevel}%");
+            Logger.Info("Thread inspection: ");
+            Logger.Info($"Tehnical details: Type: {ThreadType}, Size: {ThreadSize} m, Wear Level: {WearLevel}%");
 
             if (WearLevel > 40)
             {
-                Console.WriteLine("WARNING: Thread wear level is above 40% and the thread broke. Consider replacing the thread.");
+                Logger.Warning("WARNING: Thread wear level is above 40% and the thread broke. Consider replacing the thread.");
             }
         }
     }
@@ -132,12 +132,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Conveyor inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {ConveyorType}, Size: {ConveyorSize}, Wear Level: {WearLevel}%");
+            Logger.Info("Conveyor inspection: ");
+            Logger.Info($"Tehnical details: Type: {ConveyorType}, Size: {ConveyorSize}, Wear Level: {WearLevel}%");
 
             if (WearLevel > 80)
             {
-                Console.WriteLine("WARNING: Conveyor belt wear level is above 80%. Consider replacing or repairing the belt.");
+                Logger.Warning("WARNING: Conveyor belt wear level is above 80%. Consider replacing or repairing the belt.");
             }
         }
     }
@@ -152,12 +152,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Gear inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {GearType}, Wear Level: {WearLevel}%");
+            Logger.Info("Gear inspection: ");
+            Logger.Info($"Tehnical details: Type: {GearType}, Wear Level: {WearLevel}%");
 
             if (WearLevel > 80)
             {
-                Console.WriteLine("WARNING: Gear wear level is above 80%. Consider replacing or repairing the gear.");
+                Logger.Warning("WARNING: Gear wear level is above 80%. Consider replacing or repairing the gear.");
             }
         }
     }
@@ -174,12 +174,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Sensor inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {SensorType}, Wear Level: {WearLevel}%");
+            Logger.Info("Sensor inspection: ");
+            Logger.Info($"Tehnical details: Type: {SensorType}, Wear Level: {WearLevel}%");
 
             if (WearLevel > 80)
             {
-                Console.WriteLine("WARNING: Sensor wear level is above 80%. Consider replacing or repairing the sensor.");
+                Logger.Warning("WARNING: Sensor wear level is above 80%. Consider replacing or repairing the sensor.");
             }
         }
     }
@@ -196,12 +196,12 @@ namespace Factory
         }
         public override void Inspect()
         {
-            Console.Write("Power Supply inspection: ");
-            Console.WriteLine($"Tehnical details: Type: {PowerSupplyType}, Voltage: {Voltage} V, Wear Level: {WearLevel}%");
+            Logger.Info("Power Supply inspection: ");
+            Logger.Info($"Tehnical details: Type: {PowerSupplyType}, Voltage: {Voltage} V, Wear Level: {WearLevel}%");
 
             if (WearLevel > 80)
             {
-                Console.WriteLine("WARNING: Power Supply wear level is above 80%. Consider replacing or repairing the power supply.");
+                Logger.Warning("WARNING: Power Supply wear level is above 80%. Consider replacing or repairing the power supply.");
             }
         }
     }

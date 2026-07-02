@@ -94,15 +94,15 @@ namespace Factory
         }
         public virtual void DisplayInfo()
         {
-            Console.WriteLine($"Product ID: {Id}");
-            Console.WriteLine($"Name: {Name}");
-            Console.WriteLine($"Production Date: {ProductionDate.ToShortDateString()}");
-            Console.WriteLine($"Category: {Category}");
-            Console.WriteLine($"Quantity: {Quantity}");
-            Console.WriteLine($"Production Cost: {ProductionCost:C}");
-            Console.WriteLine($"Selling Price: {SellingPrice:C}");
-            Console.WriteLine($"Profit per Unit: {CalculateProfit():C}");
-            Console.WriteLine($"Total Profit: {CalculateTotalProfit():C}");
+            Logger.Info($"Product ID: {Id}");
+            Logger.Info($"Name: {Name}");
+            Logger.Info($"Production Date: {ProductionDate.ToShortDateString()}");
+            Logger.Info($"Category: {Category}");
+            Logger.Info($"Quantity: {Quantity}");
+            Logger.Info($"Production Cost: {ProductionCost:C}");
+            Logger.Info($"Selling Price: {SellingPrice:C}");
+            Logger.Info($"Profit per Unit: {CalculateProfit():C}");
+            Logger.Info($"Total Profit: {CalculateTotalProfit():C}");
         }
     }
     public class Shirt : Product
@@ -122,10 +122,10 @@ namespace Factory
         public override void DisplayInfo()
         {
             base.DisplayInfo();
-            Console.WriteLine($"Size: {Size}");
-            Console.WriteLine($"Sleeve Type: {Sleeve}");
-            Console.WriteLine($"Collar Type: {CollarType}");
-            Console.WriteLine("-----------------------------");
+            Logger.Info($"Size: {Size}");
+            Logger.Info($"Sleeve Type: {Sleeve}");
+            Logger.Info($"Collar Type: {CollarType}");
+            Logger.Info("-----------------------------");
         }
     }
 
@@ -145,10 +145,10 @@ namespace Factory
         public override void DisplayInfo()
         {
             base.DisplayInfo();
-            Console.WriteLine($"Size: {Size}");
-            Console.WriteLine($"Fit Type: {FitType}");
-            Console.WriteLine($"Has Pockets: {HasPockets}");
-            Console.WriteLine("-----------------------------");
+            Logger.Info($"Size: {Size}");
+            Logger.Info($"Fit Type: {FitType}");
+            Logger.Info($"Has Pockets: {HasPockets}");
+            Logger.Info("-----------------------------");
         }
     }
 
@@ -169,10 +169,10 @@ namespace Factory
         public override void DisplayInfo()
         {
             base.DisplayInfo();
-            Console.WriteLine($"Size: {Size}");
-            Console.WriteLine($"Is Waterproof: {IsWaterproof}");
-            Console.WriteLine($"Has Hood: {HasHood}");
-            Console.WriteLine("-----------------------------");
+            Logger.Info($"Size: {Size}");
+            Logger.Info($"Is Waterproof: {IsWaterproof}");
+            Logger.Info($"Has Hood: {HasHood}");
+            Logger.Info("-----------------------------");
         }
     }
     public class Hat : Product
@@ -190,9 +190,9 @@ namespace Factory
         public override void DisplayInfo()
         {
             base.DisplayInfo();
-            Console.WriteLine($"Size: {Size}");
-            Console.WriteLine($"Hat Type: {HatType}");
-            Console.WriteLine("-----------------------------");
+            Logger.Info($"Size: {Size}");
+            Logger.Info($"Hat Type: {HatType}");
+            Logger.Info("-----------------------------");
         }
     }
 
@@ -229,9 +229,9 @@ namespace Factory
         public override void DisplayInfo()
         {
             base.DisplayInfo();
-            Console.WriteLine($"Size: {Size}");
-            Console.WriteLine($"Target Profession: {TargetProfession}");
-            Console.WriteLine("-----------------------------");
+            Logger.Info($"Size: {Size}");
+            Logger.Info($"Target Profession: {TargetProfession}");
+            Logger.Info("-----------------------------");
         }
     }
 
