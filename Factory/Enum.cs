@@ -38,12 +38,6 @@ namespace Factory
         Polyester,
         Wool
     }
-    public enum Priority
-    {
-        Low,
-        Medium,
-        High
-    }
     public enum ClothingSize
     {
         XXS,

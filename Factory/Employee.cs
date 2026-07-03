@@ -6,29 +6,34 @@ namespace Factory
 {
     public abstract class Employee
     {
+        private static int _nextId = 1; // Static counter for unique IDs
         public int Id { get; set; }
         public string LastName { get; set; }
         public string FirstName { get; set; }
         public string Title { get; set; }
         public Department Department { get; set; }
        
-        public Employee(int id, string lastName, string firstName) 
+        public Employee(string lastName, string firstName) 
         {
-            Id = id;
+            Id = _nextId++;
             LastName = lastName;
             FirstName = firstName;
             Title = "";
         }
         public abstract void Work();
     }
-    //functie administrativă și de supervizare, neavând dreptul să opereze mașinile din fabrică.  
+    //Administrative and supervisory role, without the right to operate the machines in the factory. 
     public class Director:Employee
     {
-        public double BudgetProposal { get; set; }
-        public Director(int id, string lastName, string firstName):base(id, lastName, firstName)
+        private double BudgetProposal;
+        public Director(string lastName, string firstName):base(lastName, firstName)
         {
             Title = "Director";
             Department = Department.Administration;
+        }
+        public void SetBudgetProposal(double budget)
+        {
+            BudgetProposal = budget;
         }
         public override void Work()
         {
@@ -37,19 +42,17 @@ namespace Factory
             if (BudgetProposal > 0)
             {
                 ApproveBudget(BudgetProposal);
-                BudgetProposal = 0; // Resetare după procesare
+                BudgetProposal = 0; // Reset after processing
             }
         }
         public void ViewReports()
         {
             Logger.Info("Director is reviewing production statistics.");
         }
-        // directorul poate aproba in functie de bugetul alocat
+        //The director can approve budgets up to 50,000; anything above that requires external approval
         public bool ApproveBudget(double proposedBudget)
         {
             if (proposedBudget <= 0) return false;
-
-            //bugetul peste 50000 cere aprobare externa
             if (proposedBudget < 50000)
                 return true;
             else
@@ -57,15 +60,21 @@ namespace Factory
         }
 
     }
-    //poate rula validări de prețuri pentru a se asigura că produsele nu au costuri de producție sau prețuri de vânzare negative
+    //Responsible for financial management, including validating the production costs and selling prices of products
     public class Accountant : Employee
     {
-        public Product ProductToValidate { get; set; }
-        public Accountant(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private Product? ProductToValidate;
+        public Accountant(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Accountant";
             Department = Department.Administration;
         }
+        
+        public void SetProductToValidate(Product product)
+        {
+            ProductToValidate = product;
+        }
+
         public override void Work()
         {
             Logger.Info($"The {Title} is managing factory finances.");
@@ -80,10 +89,9 @@ namespace Factory
                 ProductToValidate = null;
             }
         }
-        //valideaza ca produsul sa aiba un pret valid
+        //Validates that the selling price is not lower than the production cost and that both values are non-negative
         public bool ValidateProductPrice(double productionCost, double sellingPrice)
-        {
-            //costulde producere si sellingPrice nu pot fi negative 
+        { 
             if (productionCost < 0 && sellingPrice < 0)
                 return false;
 
@@ -97,16 +105,21 @@ namespace Factory
             }
         }
     }
-    //are responsabilitatea exclusivă de a lansa comenzi de producție
-    //decide ce articole textile (cămăși, pantaloni, jachete) au prioritate
-    public class ProductionManager:Employee
+    //Responsible for planning and coordinating the production process,
+    //including creating production orders based on product categories and quantities
+    public class ProductionManager : Employee
     {
-        public ProductCategory SelectedCategory { get; set; }
-        public int OrderQuantity { get; set; }
-        public ProductionManager(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private ProductCategory SelectedCategory;
+        private int OrderQuantity;
+        public ProductionManager(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Production Manager";
             Department = Department.Production;
+        }
+        public void SetProductionOrder(ProductCategory category, int quantity)
+        {
+            SelectedCategory = category;
+            OrderQuantity = quantity;
         }
         public override void Work()
         {
@@ -114,13 +127,13 @@ namespace Factory
             if (OrderQuantity > 0)
             {
                 CreateOrder(SelectedCategory, OrderQuantity);
-                OrderQuantity = 0; // Resetare sarcină
+                OrderQuantity = 0;// Reset after processing
             }
         }
-        //creaza o comanda doar daca cantitatea e valida
+        //Creates a production order for a specific product category and quantity
         public bool CreateOrder(ProductCategory category, int quantity)
         {
-            if(quantity <= 0)
+            if (quantity <= 0)
             {
                 return false;
             }
@@ -128,16 +141,18 @@ namespace Factory
             return true;
         }
     }
-    //Monitorizează buna funcționare a sistemelor tehnologice și rulează programe de diagnosticare
-    //un inginer trebuie să inspecteze obligatoriu o mașină înainte ca starea de mentenanță
-    //a acesteia să poată fi finalizată de către tehnician
+    //Responsible for inspecting the machines and approving maintenance requests
     public class Engineer : Employee
     {
-        public Machine MachineToInspect { get; set; }
-        public Engineer(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private Machine? MachineToInspect;
+        public Engineer(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Engineer";
             Department = Department.Production;
+        }
+        public void SetMachineToInspect(Machine machine)
+        {
+            MachineToInspect = machine;
         }
         public override void Work()
         {
@@ -148,7 +163,8 @@ namespace Factory
                 MachineToInspect = null;
             }
         }
-        //inspecteaza masina
+        //Approves maintenance for a machine if it is currently in maintenance status,
+        //changing its status to stopped
         public bool ApproveMaintenance(Machine machine)
         {
             if(machine.Status == MachineStatus.Maintenance)
@@ -159,15 +175,19 @@ namespace Factory
             return false;
         }
     }
-    //Este singurul angajat autorizat să pornească utilajele tehnologice
-    //(cum ar fi mașina de cusut sau mașina de croit) pentru a începe execuția unei comenzi
+    //He is the only employee authorized to start the technological machinery
+    //(like the sewing machine or the cutting machine) to begin the execution of an order
     public class MachineOperator : Employee
     {
-        public Machine TargetMachine { get; set; }
-        public MachineOperator(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private Machine? TargetMachine;
+        public MachineOperator(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Machine Operator";
             Department = Department.Production;
+        }
+        public void SetTargetMachine(Machine machine)
+        {
+            TargetMachine = machine;
         }
         public override void Work()
         {
@@ -181,15 +201,19 @@ namespace Factory
             }
         }
     }
-    //Execută lucrările de reparație și întreținere programată pentru utilaje și înlocuiește componentele uzate (Machine Parts)
-    //tehnicianul nu poate efectua reparații asupra unei mașini în timp ce aceasta este în stare de funcționare (Running)
+    //Carries out repair and scheduled maintenance work for equipment and replaces worn-out components (Machine Parts) 
+    // the technician cannot perform repairs on a machine while it is running (Running)
     public class Technician : Employee
     {
-        public Machine MachineToRepair { get; set; }
-        public Technician(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private Machine? MachineToRepair;
+        public Technician(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Technician";
             Department = Department.Maintenance;
+        }
+        public void SetMachineToRepair(Machine machine)
+        {
+            MachineToRepair = machine;
         }
         public override void Work()
         {
@@ -202,10 +226,10 @@ namespace Factory
                 MachineToRepair = null;
             }
         }
-        //repara masina daca are nevoie
+        //Repaires the machine if needed
         public bool RepairMachine(Machine machine)
         {
-            //daca masina e in functiune nu poate fi reparata
+            //If the car is running it can't be repaired
             if (machine.Status == MachineStatus.Running)
             {
                 Logger.Error($"[SECURITY] Technician {LastName} cannot repair {machine.Name} while it is running!");
@@ -215,16 +239,21 @@ namespace Factory
             return true;
         }
     }
-    //După ce o mașină finalizează execuția unor articole vestimentare, operatorul de depozit
-    //preia produsele și le transferă fizic și digital în stocul fabricii.
+    //After a machine finishes making some clothing items, the warehouse operator picks up the products
+    //and transfers them both physically and digitally into the factory's stock.
     public class WarehouseOperator: Employee
     {
-        public Product ProductToReceive { get; set; }
-        public int QuantityToReceive { get; set; }
-        public WarehouseOperator(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private Product? ProductToReceive;
+        private int QuantityToReceive;
+        public WarehouseOperator(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Warehouse Operator";
             Department = Department.Warehouse;
+        }
+        public void SetProductToReceive(Product product, int quantity)
+        {
+            ProductToReceive = product;
+            QuantityToReceive = quantity;
         }
         public override void Work()
         {
@@ -236,7 +265,7 @@ namespace Factory
 
                 if (updatedInventory > previousInventory)
                 {
-                    // Actualizăm stocul real al produsului
+                    // Updating the actual stock of the product
                     ProductToReceive.Quantity = updatedInventory;
                     Logger.Success($"[LOGIC] Warehouse Operator {LastName} physically and digitally transferred {QuantityToReceive} units of {ProductToReceive.Name} to storage. New stock level: {ProductToReceive.Quantity}");
                 }
@@ -245,34 +274,38 @@ namespace Factory
                     Logger.Warning($"[LOGIC] Warehouse Operator {LastName} rejected the transfer: manufactured quantity ({QuantityToReceive}) is invalid.");
                 }
 
-                // Resetare sarcină după execuție
+                //Reset after execution
                 ProductToReceive = null;
                 QuantityToReceive = 0;
             }
         }
-        //adauga cantitati la stocul curent
+        // Receives products into inventory by adding the manufactured quantity to the current inventory
         public int ReceiveProductsToInventory(int currentInventory, int manufacturedQuantity)
         {
             if (manufacturedQuantity > 0)
             {
                 return currentInventory + manufacturedQuantity;
             }
-
-            // Dacă cantitatea nu e validă, returnează stocul nemodificat
+            // If the manufactured quantity is zero or negative, we do not update the inventory
             return currentInventory;
         }
     }
-    //Gestionează relația cu clienții și procesează comenzile de livrare a hainelor către cumpărători.
-    //Logica sa de business nu îi permite să vândă produse care nu figurează ca fiind disponibile în inventar ,
-    //iar finalizarea cu succes a unei tranzacții scade automat cantitatea din stocul fabricii.
+    //Manages the relationship with customers and processes clothing delivery orders to buyers. 
+    //Its business logic does not allow it to sell products that are not listed as available in inventory,
+    //and successfully completing a transaction automatically decreases the quantity in the factory stock.
     public class SalesAgent : Employee
     {
-        public Product ProductToSell { get; set; }
-        public int SaleQuantity { get; set; }
-        public SalesAgent(int id, string lastName, string firstName) : base(id, lastName, firstName)
+        private Product? ProductToSell;
+        private int SaleQuantity;
+        public SalesAgent(string lastName, string firstName) : base(lastName, firstName)
         {
             Title = "Salesperson";
             Department = Department.Sales;
+        }
+        public void SetProductToSell(Product productToSell, int saleQuantity)
+        {
+            ProductToSell = productToSell;
+            SaleQuantity = saleQuantity;
         }
         public override void Work()
         {
@@ -285,16 +318,17 @@ namespace Factory
                 if (success)
                 {
                     ProductToSell.Quantity = currentInventory;
+                    Logger.Success($"[LOGIC] Sales Agent {LastName} successfully sold {SaleQuantity} units of {ProductToSell.Name}. New stock: {ProductToSell.Quantity}");
                 }
-                SaleQuantity = 0; // Resetare sarcină
+                SaleQuantity = 0;
                 ProductToSell = null;
             }
         }
-        // Logic: Sells product by checking available inventory and modifying it via reference.
+        // Sells product by checking available inventory and modifying it via reference
         public bool SellProduct(int requestedQuantity, ref int inventoryQuantity)
         {
             // A Sales Agent cannot sell products that are not available in inventory
-            // Product quantity can never become negative[cite: 1].
+            // Product quantity can never become negative
             if (requestedQuantity <= 0 || inventoryQuantity < requestedQuantity)
             {
                 return false;

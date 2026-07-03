@@ -8,17 +8,15 @@ namespace Factory
     {
         public string FactoryName { get; private set; }
 
-        // Relațiile de compoziție definite în specificații: Factory -> Entity[] 
+        // Composition relationships
         private Employee[] _employees;
         private Machine[] _machines;
         private Product[] _inventory;
 
-        // Contoare interne pentru a ține evidența numărului curent de elemente adăugate
+        // Internal counters to keep track of the current number of added items
         private int _employeeCount;
         private int _machineCount;
         private int _productCount;
-
-        // Constructorul inițializează capacitatea maximă a fabricii 
         public FactoryManagement(string name, int maxEmployees = 100, int maxMachines = 50, int maxProducts = 1000)
         {
             FactoryName = name;
@@ -32,7 +30,7 @@ namespace Factory
             _productCount = 0;
         }
 
-        // --- MANAGEMENT ANGAJAȚI  ---
+        // --- Employee management  ---
         public bool AddEmployee(Employee employee)
         {
             if (_employeeCount < _employees.Length)
@@ -49,13 +47,12 @@ namespace Factory
 
         public Employee[] GetEmployees()
         {
-            // Returnăm doar elementele valide, nu tot tabloul cu spații null
+            // We only return the valid elements, not the whole array with null spaces
             Employee[] activeEmployees = new Employee[_employeeCount];
             Array.Copy(_employees, activeEmployees, _employeeCount);
             return activeEmployees;
         }
 
-        // Șterge un angajat pe baza ID-ului și rearanjează tabloul
         public bool RemoveEmployee(int id)
         {
             for (int i = 0; i < _employeeCount; i++)
@@ -64,14 +61,14 @@ namespace Factory
                 {
                     string removedName = $"{_employees[i].FirstName} {_employees[i].LastName}";
 
-                    // Mutăm toate elementele următoare cu o poziție la stânga pentru a acoperi golul
+                    // We move all the following elements one position to the left to fill the gap
                     for (int j = i; j < _employeeCount - 1; j++)
                     {
                         _employees[j] = _employees[j + 1];
                     }
 
-                    // Ștergem ultima referință care a rămas duplicată și scădem contorul
-                    _employees[_employeeCount - 1] = null;
+                    // We delete the last reference that remained duplicated and decrease the counter
+                    _employees[_employeeCount - 1] = null!;
                     _employeeCount--;
 
                     Logger.Success($"Employee {removedName} (ID: {id}) was successfully removed from the system.");
@@ -83,7 +80,6 @@ namespace Factory
             return false;
         }
 
-        // Afișează lista completă a angajaților activi
         public void DisplayEmployees()
         {
             Console.WriteLine("\n=== FACTORY EMPLOYEES ===");
@@ -101,7 +97,7 @@ namespace Factory
             Console.WriteLine("=========================\n");
         }
 
-        // --- MANAGEMENT UTILAJE---
+        // --- Machine management ---
         public bool AddMachine(Machine machine)
         {
             if (_machineCount < _machines.Length)
@@ -122,7 +118,7 @@ namespace Factory
             return activeMachines;
         }
 
-        // --- MANAGEMENT INVENTAR  ---
+        // --- Inventory management  ---
         public bool AddProductToInventory(Product product)
         {
             if (_productCount < _inventory.Length)
@@ -143,15 +139,14 @@ namespace Factory
             return currentInventory;
         }
 
-        // Caută un produs în inventar după ID
-        public Product SearchProduct(int id)
+        public Product? SearchProduct(int id)
         {
             for (int i = 0; i < _productCount; i++)
             {
                 if (_inventory[i].Id == id)
                 {
                     Logger.Success($"Product found: {_inventory[i].Name} (Category: {_inventory[i].Category}). Stock: {_inventory[i].Quantity}");
-                    return _inventory[i]; // Returnează referința către produsul găsit
+                    return _inventory[i]; // Return the reference to the found product
                 }
             }
 
@@ -159,7 +154,6 @@ namespace Factory
             return null;
         }
 
-        // --- RAPORTARE (Funcționalități suplimentare)  ---
         public void DisplayFactoryOverview()
         {
             Console.WriteLine($"\n=== {FactoryName.ToUpper()} OVERVIEW ===");
@@ -168,11 +162,10 @@ namespace Factory
             Console.WriteLine($"Stored Product Lots: {_productCount} / {_inventory.Length}");
             Console.WriteLine("=====================================");
         }
-        // --- LOGICĂ DE VÂNZARE ---
+
         public bool ProcessSale(int productId, int quantity, int agentId)
         {
-            // 1. Căutăm produsul în inventar
-            Product targetProduct = null;
+            Product? targetProduct = null;
             for (int i = 0; i < _productCount; i++)
             {
                 if (_inventory[i].Id == productId)
@@ -188,8 +181,7 @@ namespace Factory
                 return false;
             }
 
-            // 2. Căutăm agentul de vânzări
-            SalesAgent agent = null;
+            SalesAgent? agent = null;
             for (int i = 0; i < _employeeCount; i++)
             {
                 if (_employees[i].Id == agentId && _employees[i] is SalesAgent)
@@ -204,12 +196,7 @@ namespace Factory
                 Logger.Error($"Sale failed: No Sales Agent found with ID {agentId}.");
                 return false;
             }
-
-            // 3. Delegăm acțiunea către agent setându-i proprietățile contextuale
-            agent.ProductToSell = targetProduct;
-            agent.SaleQuantity = quantity;
-
-            // 4. Agentul execută munca (aplicând validările de stoc și scăzând cantitatea)
+            agent.SetProductToSell(targetProduct, quantity);
             agent.Work();
 
             return true;

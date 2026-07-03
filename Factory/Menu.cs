@@ -13,6 +13,21 @@ namespace Factory
             _factory = factory;
             _isRunning = true;
         }
+        private bool CheckAuthorization(string requiredRoles)
+        {
+            Console.Write($"\nAre you the {requiredRoles}? (yes/no): ");
+            string response = Console.ReadLine()?.Trim().ToLower()!;
+
+            if (response == "yes")
+            {
+                return true;
+            }
+            else
+            {
+                Logger.Error($"Access denied. Only the {requiredRoles} can access this menu.");
+                return false;
+            }
+        }
 
         // Metoda principală care ține aplicația deschisă
         public void Run()
@@ -20,8 +35,8 @@ namespace Factory
             while (_isRunning)
             {
                 Console.WriteLine("\n========== SMART FACTORY MANAGEMENT SYSTEM ==========");
-                Console.WriteLine("1. Employee Management");
-                Console.WriteLine("2. Machine Management");
+                Console.WriteLine("1. Employee Management"); //doar director
+                Console.WriteLine("2. Machine Management"); //cu roluri sa fie doar tehnician
                 Console.WriteLine("3. Product Management");
                 Console.WriteLine("4. Production");
                 Console.WriteLine("5. Reports & Factory Information");
@@ -34,16 +49,22 @@ namespace Factory
                 switch (choice)
                 {
                     case "1":
-                        EmployeeManagementMenu();
+                        if(CheckAuthorization("Director"))
+                            EmployeeManagementMenu();
                         break;
                     case "2":
-                        MachineManagementMenu();
+                        if (CheckAuthorization("Technician, Machine Operator or Engineer"))
+                            MachineManagementMenu();
                         break;
                     case "3":
-                        ProductManagementMenu();
+                        if (CheckAuthorization("Production Manager or Warehouse Operator"))
+                            ProductManagementMenu();
                         break;
                     case "4":
-                        ProductionMenu();
+                        if (CheckAuthorization("Director or Production Manager"))
+                        {
+                            SimulateFullWorkflow();
+                        }
                         break;
                     case "5":
                         _factory.DisplayFactoryOverview();
@@ -135,7 +156,7 @@ namespace Factory
                         Console.Write("Enter Machine ID to start: ");
                         if (int.TryParse(Console.ReadLine(), out int startId))
                         {
-                            Machine target = Array.Find(machines, m => m.Id == startId);
+                            Machine target = Array.Find(machines, m => m.Id == startId)!;
                             if (target != null) target.Start();
                             else Logger.Error("Machine not found.");
                         }
@@ -144,7 +165,7 @@ namespace Factory
                         Console.Write("Enter Machine ID to stop: ");
                         if (int.TryParse(Console.ReadLine(), out int maintId))
                         {
-                            Machine target = Array.Find(machines, m => m.Id == maintId);
+                            Machine target = Array.Find(machines, m => m.Id == maintId)!;
                             if (target != null) target.Stop();
                             else Logger.Error("Machine not found.");
                         }
@@ -153,7 +174,7 @@ namespace Factory
                         Console.Write("Enter Machine ID for maintenance: ");
                         if (int.TryParse(Console.ReadLine(), out maintId))
                         {
-                            Machine target = Array.Find(machines, m => m.Id == maintId);
+                            Machine target = Array.Find(machines, m => m.Id == maintId)!;
                             if (target != null) target.SetToMaintenance();
                             else Logger.Error("Machine not found.");
                         }
@@ -166,7 +187,7 @@ namespace Factory
                         Console.Write("Enter Machine ID to inspect parts: ");
                         if (int.TryParse(Console.ReadLine(), out int inspectId))
                         {
-                            Machine target = Array.Find(machines, m => m.Id == inspectId);
+                            Machine target = Array.Find(machines, m => m.Id == inspectId)!;
                             if (target != null)
                             {
                                 Console.WriteLine($"\n=== INSPECTING PARTS FOR: {target.Name.ToUpper()} ===");
@@ -276,43 +297,97 @@ namespace Factory
         }
 
         // --- 4. PRODUCTION (WORKFLOW) ---
-        private void ProductionMenu()
+        private void SimulateFullWorkflow()
         {
-            Console.WriteLine("\n--- Production Simulation ---");
-            Logger.Info("Simulating a production cycle using available employees and machines...");
+            Console.WriteLine("\n--- Simulating Full Factory Workflow ---");
 
+            // Preluăm datele curente din fabrică
             Employee[] employees = _factory.GetEmployees();
             Machine[] machines = _factory.GetMachines();
+            Product[] inventory = _factory.GetInventory();
 
-            if (employees.Length == 0 || machines.Length == 0)
+            if (employees.Length == 0 || machines.Length == 0 || inventory.Length == 0)
             {
-                Logger.Error("Cannot start production. Factory needs at least one employee and one machine.");
+                Logger.Error("Simulation failed: Need at least one employee, machine, and product in the factory.");
                 return;
             }
 
-            // Exemplu de delegare a logicii: Căutăm primul operator și îi dăm comanda să pornească prima mașină
+            // Luăm o mașină și un produs de test pentru simulare
+            Machine targetMachine = machines[0];
+            Product targetProduct = inventory[0];
+
+            // 1. DIRECTORUL (Aprobă bugetul)
+            Director director = Array.Find(employees, e => e is Director) as Director;
+            if (director != null)
+            {
+                director.SetBudgetProposal(45000); // Sub limita de 50000 setată de tine
+                director.Work();
+            }
+
+            // 2. CONTABILUL (Validează un preț)
+            Accountant accountant = Array.Find(employees, e => e is Accountant) as Accountant;
+            if (accountant != null)
+            {
+                accountant.SetProductToValidate(targetProduct);
+                accountant.Work();
+            }
+
+            // 3. MANAGERUL DE PRODUCȚIE (Lansează comanda)
+            ProductionManager pm = Array.Find(employees, e => e is ProductionManager) as ProductionManager;
+            if (pm != null)
+            {
+                pm.SetProductionOrder(ProductCategory.Clothing, 100);
+                pm.Work();
+            }
+            targetMachine.SetToMaintenance();
+            // 4. TEHNICIANUL (Repară mașina)
+            Technician technician = Array.Find(employees, e => e is Technician) as Technician;
+            if (technician != null)
+            {
+                technician.SetMachineToRepair(targetMachine);
+                technician.Work();
+            }
+
+            // 5. INGINERUL (Inspectează o mașină aflată în mentenanță)
+            Engineer engineer = Array.Find(employees, static e => e is Engineer) as Engineer;
+            if (engineer != null)
+            {
+                engineer.SetMachineToInspect(targetMachine);
+                engineer.Work();
+            }
+
+
+            // 6. OPERATORUL DE MAȘINĂ (Pornește mașina)
             MachineOperator operatorEmp = Array.Find(employees, e => e is MachineOperator) as MachineOperator;
             if (operatorEmp != null)
             {
-                operatorEmp.TargetMachine = machines[0];
-                operatorEmp.Work(); // Va apela polimorfic metoda din clasa MachineOperator
+                operatorEmp.SetTargetMachine(targetMachine);
+                operatorEmp.Work();
             }
-            else
+
+            // 7. OPERATORUL DE DEPOZIT (Preia marfa nouă)
+            WarehouseOperator warehouseOp = Array.Find(employees, e => e is WarehouseOperator) as WarehouseOperator;
+            if (warehouseOp != null)
             {
-                Logger.Warning("No Machine Operator found on shift!");
+                // Simulăm că s-au produs 50 de bucăți
+                warehouseOp.SetProductToReceive(targetProduct, 50);
+                warehouseOp.Work();
             }
+
+            // 8. AGENTUL DE VÂNZĂRI (Vinde o parte din marfă)
+            SalesAgent salesAgent = Array.Find(employees, e => e is SalesAgent) as SalesAgent;
+            if (salesAgent != null)
+            {
+                // Încearcă să vândă 10 bucăți
+                salesAgent.SetProductToSell(targetProduct, 10);
+                salesAgent.Work();
+            }
+
+            Console.WriteLine("--- End of Workflow Simulation ---\n");
         }
         private void AddNewEmployeeInteractively()
         {
             Console.WriteLine("\n=== ADD NEW EMPLOYEE ===");
-
-            // 1. Citim ID-ul
-            Console.Write("Enter a unique numeric ID: ");
-            if (!int.TryParse(Console.ReadLine(), out int newId))
-            {
-                Logger.Error("Invalid ID format. Must be a number.");
-                return;
-            }
 
             // 2. Citim Numele
             Console.Write("Enter Last Name: ");
@@ -339,14 +414,14 @@ namespace Factory
             // Instanțiem polimorfic clasa corectă pe baza alegerii
             switch (roleChoice)
             {
-                case "1": newEmployee = new Director(newId, lastName, firstName); break;
-                case "2": newEmployee = new ProductionManager(newId, lastName, firstName); break;
-                case "3": newEmployee = new Engineer(newId, lastName, firstName); break;
-                case "4": newEmployee = new Technician(newId, lastName, firstName); break;
-                case "5": newEmployee = new MachineOperator(newId, lastName, firstName); break;
-                case "6": newEmployee = new WarehouseOperator(newId, lastName, firstName); break;
-                case "7": newEmployee = new SalesAgent(newId, lastName, firstName); break;
-                case "8": newEmployee = new Accountant(newId, lastName, firstName); break;
+                case "1": newEmployee = new Director(lastName, firstName); break;
+                case "2": newEmployee = new ProductionManager(lastName, firstName); break;
+                case "3": newEmployee = new Engineer(lastName, firstName); break;
+                case "4": newEmployee = new Technician(lastName, firstName); break;
+                case "5": newEmployee = new MachineOperator(lastName, firstName); break;
+                case "6": newEmployee = new WarehouseOperator(lastName, firstName); break;
+                case "7": newEmployee = new SalesAgent(lastName, firstName); break;
+                case "8": newEmployee = new Accountant(lastName, firstName); break;
                 default:
                     Logger.Error("Invalid role selected. Employee creation aborted.");
                     return;

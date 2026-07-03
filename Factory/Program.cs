@@ -6,18 +6,19 @@
         {
             Logger.Info("Booting up Factory Systems...");
 
-            // 1. Crearea fabricii 
+            // 1. Create an instance of FactoryManagement
             FactoryManagement myFactory = new FactoryManagement("Apex Garment Factory", maxEmployees: 50, maxMachines: 20, maxProducts: 500);
 
-            // 2. Popularea cu date inițiale (Mock Data) pentru a avea ce testa în meniu
-            // Angajați
-            myFactory.AddEmployee(new Director(1, "Popescu", "Ion"));
-            myFactory.AddEmployee(new ProductionManager(2, "Ionescu", "Andrei"));
-            myFactory.AddEmployee(new MachineOperator(3, "Vasile", "Marian"));
-            myFactory.AddEmployee(new Technician(4, "Stan", "Radu"));
-            myFactory.AddEmployee(new SalesAgent(5, "Mihai", "Teapa"));
+            // 2. Add Employees, Machines, and Products to the FactoryManagement instance
+            
+            myFactory.AddEmployee(new Director("Popescu", "Ioana"));
+            myFactory.AddEmployee(new ProductionManager("Ionescu", "Andreea"));
+            myFactory.AddEmployee(new MachineOperator("Condrea", "Mariana"));
+            myFactory.AddEmployee(new Technician("Stan", "Mirela"));
+            myFactory.AddEmployee(new SalesAgent("Ciobanu", "Cristina"));
+            myFactory.AddEmployee(new Engineer("Dumitrescu", "Paula"));
+            myFactory.AddEmployee(new WarehouseOperator("Popa", "Ionela"));
 
-            // Utilaje și Piese
             MachinePart[] sewingParts = { new Motor("Electric", 1, 1500), new Needle("Steel", 2, 800) };
             myFactory.AddMachine(new SewingMachine(101, "Brother S7000", sewingParts, DateTime.Now));
 
@@ -36,15 +37,12 @@
             MachinePart[] cncParts = { new Gear(12, "Helical"), new PowerSupply(13, "DC Inverter", 220.0), new Blade("Diamond", 5000, 14)};
             myFactory.AddMachine(new CNCMachine(106, "AutoCutter Pro", cncParts, DateTime.Now));
 
-            // Produse
-            // 1. Cămăși (Clothing)
+            
             myFactory.AddProductToInventory(new Shirt(10, "Classic Cotton Shirt", DateTime.Now, ProductCategory.Clothing, MaterialType.Cotton, 50, 10.0, 20.0, ClothingSize.L, SleeveType.Short, "Round"));
             myFactory.AddProductToInventory(new Shirt(11, "Elegant Silk Shirt", DateTime.Now, ProductCategory.Clothing, MaterialType.Silk, 30, 25.0, 60.0, ClothingSize.M, SleeveType.Long, "Pointed"));
 
-            // 2. Pantaloni (Clothing)
             myFactory.AddProductToInventory(new Pants(12, "Casual Denim Jeans", DateTime.Now, ProductCategory.Clothing, MaterialType.Denim, 100, 15.0, 45.0, ClothingSize.L, "Slim Fit", true));
 
-            // 3. Jachete (Clothing)
             myFactory.AddProductToInventory(new Jacket(13, "Heavy Winter Coat", DateTime.Now, ProductCategory.Clothing, MaterialType.Wool, 25, 40.0, 120.0, ClothingSize.XL, true, true));
 
             // 4. Accesorii (Accessories)

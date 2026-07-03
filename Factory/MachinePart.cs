@@ -43,9 +43,9 @@ namespace Factory
             Logger.Info("Motor inspection: ");
             Logger.Info($"Tehnical details: Type: {MotorType}, Speed: {MotorSpeed} RPM, Wear Level: {WearLevel}%");
 
-            if(WearLevel > 80)
+            if(WearLevel > Constants.MOTOR_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Motor wear level is above 80%. Consider replacing or repairing the motor.");
+                Logger.Warning($"WARNING: Motor wear level is above {Constants.MOTOR_WEAR_WARNING}%. Consider replacing or repairing the motor.");
             }
         }
     }
@@ -63,9 +63,9 @@ namespace Factory
             Logger.Info("Blade inspection: ");
             Logger.Info($"Tehnical details: Type: {BladeType}, Speed: {BladeSpeed} RPM, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 70)
+            if (WearLevel > Constants.BLADE_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Blade wear level is above 70%. Consider replacing the blade.");
+                Logger.Warning($"WARNING: Blade wear level is above {Constants.BLADE_WEAR_WARNING}%. Consider replacing the blade.");
             }
         }
     }
@@ -83,9 +83,9 @@ namespace Factory
             Logger.Info("Needle inspection: ");
             Logger.Info($"Tehnical details: Type: {NeedleType}, Speed: {NeedleSpeed} RPM, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 50)
+            if (WearLevel > Constants.NEEDLE_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Needle wear level is above 50% and the blade broke. Consider replacing the needle.");
+                Logger.Warning($"WARNING: Needle wear level is above {Constants.NEEDLE_WEAR_WARNING}% and the blade broke. Consider replacing the needle.");
             }
 
         }
@@ -109,13 +109,12 @@ namespace Factory
             Logger.Info("Thread inspection: ");
             Logger.Info($"Tehnical details: Type: {ThreadType}, Size: {ThreadSize} m, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 40)
+            if (WearLevel > Constants.THREAD_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Thread wear level is above 40% and the thread broke. Consider replacing the thread.");
+                Logger.Warning($"WARNING: Thread wear level is above {Constants.THREAD_WEAR_WARNING}% and the thread broke. Consider replacing the thread.");
             }
         }
     }
-    //conveyor belt, a machine part that is used to transport materials or products from one place to another
     public class ConveyorBelt : MachinePart
     {
         public string ConveyorType { get; private set; }
@@ -135,9 +134,9 @@ namespace Factory
             Logger.Info("Conveyor inspection: ");
             Logger.Info($"Tehnical details: Type: {ConveyorType}, Size: {ConveyorSize}, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 80)
+            if (WearLevel > Constants.CONVEYOR_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Conveyor belt wear level is above 80%. Consider replacing or repairing the belt.");
+                Logger.Warning($"WARNING: Conveyor belt wear level is above {Constants.CONVEYOR_WEAR_WARNING}%. Consider replacing or repairing the belt.");
             }
         }
     }
@@ -155,9 +154,9 @@ namespace Factory
             Logger.Info("Gear inspection: ");
             Logger.Info($"Tehnical details: Type: {GearType}, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 80)
+            if (WearLevel > Constants.GEAR_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Gear wear level is above 80%. Consider replacing or repairing the gear.");
+                Logger.Warning($"WARNING: Gear wear level is above {Constants.GEAR_WEAR_WARNING}%. Consider replacing or repairing the gear.");
             }
         }
     }
@@ -177,9 +176,9 @@ namespace Factory
             Logger.Info("Sensor inspection: ");
             Logger.Info($"Tehnical details: Type: {SensorType}, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 80)
+            if (WearLevel > Constants.SENSOR_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Sensor wear level is above 80%. Consider replacing or repairing the sensor.");
+                Logger.Warning($"WARNING: Sensor wear level is above {Constants.SENSOR_WEAR_WARNING}%. Consider replacing or repairing the sensor.");
             }
         }
     }
@@ -199,9 +198,9 @@ namespace Factory
             Logger.Info("Power Supply inspection: ");
             Logger.Info($"Tehnical details: Type: {PowerSupplyType}, Voltage: {Voltage} V, Wear Level: {WearLevel}%");
 
-            if (WearLevel > 80)
+            if (WearLevel > Constants.POWER_SUPPLY_WEAR_WARNING)
             {
-                Logger.Warning("WARNING: Power Supply wear level is above 80%. Consider replacing or repairing the power supply.");
+                Logger.Warning($"WARNING: Power Supply wear level is above {Constants.POWER_SUPPLY_WEAR_WARNING}%. Consider replacing or repairing the power supply.");
             }
         }
     }

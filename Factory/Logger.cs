@@ -14,10 +14,14 @@ namespace Factory
 
         public const double BUDGET_APPROVAL_LIMIT = 50000.0;
 
-        public const double MOTOR_WEAR_WARNING = 80.0;
+        public const double MOTOR_WEAR_WARNING = 80.0;//
         public const double BLADE_WEAR_WARNING = 70.0;
         public const double NEEDLE_WEAR_WARNING = 50.0;
         public const double THREAD_WEAR_WARNING = 40.0;
+        public const double CONVEYOR_WEAR_WARNING = 80.0;
+        public const double GEAR_WEAR_WARNING = 40.0;
+        public const double SENSOR_WEAR_WARNING = 60.0;
+        public const double POWER_SUPPLY_WEAR_WARNING = 40.0;
     }
 
     public static class Logger

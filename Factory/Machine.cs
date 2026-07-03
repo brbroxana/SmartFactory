@@ -149,7 +149,6 @@ namespace Factory
         {
             base.UpdateMachineCondition();
 
-            // Verificare specifică: Calitatea și uzura firului influențează direct broderia
             foreach (var part in Parts)
             {
                 if (part is Thread && part.WearLevel > Constants.THREAD_WEAR_WARNING)
@@ -186,7 +185,6 @@ namespace Factory
         {
             base.UpdateMachineCondition();
 
-            // Verificare specifică: O lamă uzată reprezintă un risc de producție și siguranță
             foreach (var part in Parts)
             {
                 if (part is Blade && part.WearLevel > Constants.BLADE_WEAR_WARNING)
